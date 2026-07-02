@@ -1,10 +1,15 @@
 package ru.natk.exammdk0103;
 
-import android.content.Intent;
 import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.widget.Button;
 import android.widget.FrameLayout;
@@ -24,7 +29,8 @@ public class NewsFeedActivity extends android.app.Activity {
         super.onCreate(savedInstanceState);
         Ui.fullScreen(this);
         database = new BookDatabaseHelper(this);
-        userName = getIntent().getStringExtra("user_name");
+        long userId = getIntent().getLongExtra("user_id", -1);
+        userName = userId > 0 ? database.userLogin(userId) : getIntent().getStringExtra("user_name");
         if (userName == null || userName.trim().isEmpty()) {
             userName = database.latestUserName();
         }
@@ -37,10 +43,8 @@ public class NewsFeedActivity extends android.app.Activity {
         avatar.setBackgroundResource(R.drawable.bg_avatar_circle);
         Ui.place(this, root, avatar, 14, 20, 62, 62);
 
-        TextView hello = Ui.text(this, "Привет, ", 22, Ui.TEXT, android.graphics.Typeface.BOLD);
-        Ui.place(this, root, hello, 116, 43, 92, 42);
-        TextView name = Ui.text(this, userName + "!", 22, Ui.MAGENTA, android.graphics.Typeface.BOLD);
-        Ui.place(this, root, name, 205, 43, 95, 42);
+        TextView hello = greetingText();
+        Ui.place(this, root, hello, 116, 43, 186, 42);
 
         ImageButton settings = Ui.iconButton(this, R.drawable.ic_settings);
         settings.setOnClickListener(v -> startActivity(new Intent(this, HistoryActivity.class)));
@@ -78,6 +82,20 @@ public class NewsFeedActivity extends android.app.Activity {
         Ui.place(this, root, photo, 238, 546, 94, 48);
     }
 
+    private TextView greetingText() {
+        String greeting = "Привет, " + userName + "!";
+        SpannableString styled = new SpannableString(greeting);
+        int start = "Привет, ".length();
+        styled.setSpan(new ForegroundColorSpan(Ui.MAGENTA), start, greeting.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+        TextView textView = Ui.text(this, "", 21, Ui.TEXT, Typeface.BOLD);
+        textView.setText(styled);
+        textView.setSingleLine(true);
+        textView.setEllipsize(TextUtils.TruncateAt.END);
+        textView.setGravity(Gravity.CENTER_VERTICAL);
+        return textView;
+    }
+
     private FrameLayout bookCard(int image, String title, String date, int width, int imageWidth) {
         FrameLayout card = new FrameLayout(this);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, width), Ui.dp(this, 332));
@@ -89,7 +107,7 @@ public class NewsFeedActivity extends android.app.Activity {
         coverLp.topMargin = Ui.dp(this, 0);
         card.addView(cover, coverLp);
 
-        TextView titleView = Ui.text(this, title, 11, android.graphics.Color.BLACK, android.graphics.Typeface.BOLD);
+        TextView titleView = Ui.text(this, title, 11, android.graphics.Color.BLACK, Typeface.BOLD);
         FrameLayout.LayoutParams titleLp = new FrameLayout.LayoutParams(Ui.dp(this, imageWidth), Ui.dp(this, 44));
         titleLp.leftMargin = Ui.dp(this, 0);
         titleLp.topMargin = Ui.dp(this, 233);

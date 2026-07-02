@@ -8,7 +8,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 
 public class BookDatabaseHelper extends SQLiteOpenHelper {
     private static final String DB_NAME = "book_manager.db";
-    private static final int DB_VERSION = 1;
+    private static final int DB_VERSION = 2;
 
     public BookDatabaseHelper(Context context) {
         super(context, DB_NAME, null, DB_VERSION);
@@ -16,34 +16,79 @@ public class BookDatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        db.execSQL("CREATE TABLE users (_id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, password TEXT NOT NULL)");
-        db.execSQL("CREATE TABLE settings (_id INTEGER PRIMARY KEY CHECK (_id = 1), orders INTEGER NOT NULL, promos INTEGER NOT NULL, news INTEGER NOT NULL)");
+        db.execSQL("CREATE TABLE users (" +
+                "_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "login TEXT NOT NULL UNIQUE, " +
+                "password TEXT NOT NULL)");
+        db.execSQL("CREATE TABLE auth_log (" +
+                "_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "user_id INTEGER NOT NULL, " +
+                "created_at INTEGER NOT NULL)");
+        db.execSQL("CREATE TABLE books (" +
+                "_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "title TEXT NOT NULL, " +
+                "date_text TEXT NOT NULL, " +
+                "image_name TEXT NOT NULL)");
+        db.execSQL("CREATE TABLE settings (" +
+                "_id INTEGER PRIMARY KEY CHECK (_id = 1), " +
+                "orders INTEGER NOT NULL, " +
+                "promos INTEGER NOT NULL, " +
+                "news INTEGER NOT NULL)");
+
         db.execSQL("INSERT INTO settings (_id, orders, promos, news) VALUES (1, 1, 1, 0)");
+        seedBooks(db);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        db.execSQL("DROP TABLE IF EXISTS auth_log");
+        db.execSQL("DROP TABLE IF EXISTS books");
         db.execSQL("DROP TABLE IF EXISTS users");
         db.execSQL("DROP TABLE IF EXISTS settings");
         onCreate(db);
     }
 
-    public void saveUser(String name, String password) {
+    public long loginOrCreateUser(String login, String password) {
         SQLiteDatabase db = getWritableDatabase();
+        long existingId = findUserId(db, login);
+        if (existingId > 0) {
+            ContentValues update = new ContentValues();
+            update.put("password", password);
+            db.update("users", update, "_id = ?", new String[]{String.valueOf(existingId)});
+            recordLogin(db, existingId);
+            return existingId;
+        }
+
         ContentValues values = new ContentValues();
-        values.put("name", name);
+        values.put("login", login);
         values.put("password", password);
-        db.insert("users", null, values);
+        long userId = db.insert("users", null, values);
+        recordLogin(db, userId);
+        return userId;
     }
 
-    public String latestUserName() {
+    public String userLogin(long userId) {
         SQLiteDatabase db = getReadableDatabase();
-        try (Cursor cursor = db.rawQuery("SELECT name FROM users ORDER BY _id DESC LIMIT 1", null)) {
+        try (Cursor cursor = db.rawQuery("SELECT login FROM users WHERE _id = ?",
+                new String[]{String.valueOf(userId)})) {
             if (cursor.moveToFirst()) {
                 return cursor.getString(0);
             }
         }
-        return "Яна";
+        return latestUserName();
+    }
+
+    public String latestUserName() {
+        SQLiteDatabase db = getReadableDatabase();
+        try (Cursor cursor = db.rawQuery(
+                "SELECT u.login FROM users u INNER JOIN auth_log l ON l.user_id = u._id " +
+                        "ORDER BY l._id DESC LIMIT 1",
+                null)) {
+            if (cursor.moveToFirst()) {
+                return cursor.getString(0);
+            }
+        }
+        return "Гость";
     }
 
     public boolean[] readSettings() {
@@ -63,5 +108,34 @@ public class BookDatabaseHelper extends SQLiteOpenHelper {
         values.put("promos", promos ? 1 : 0);
         values.put("news", news ? 1 : 0);
         db.update("settings", values, "_id = 1", null);
+    }
+
+    private long findUserId(SQLiteDatabase db, String login) {
+        try (Cursor cursor = db.rawQuery("SELECT _id FROM users WHERE login = ?", new String[]{login})) {
+            if (cursor.moveToFirst()) {
+                return cursor.getLong(0);
+            }
+        }
+        return -1;
+    }
+
+    private void recordLogin(SQLiteDatabase db, long userId) {
+        ContentValues values = new ContentValues();
+        values.put("user_id", userId);
+        values.put("created_at", System.currentTimeMillis());
+        db.insert("auth_log", null, values);
+    }
+
+    private void seedBooks(SQLiteDatabase db) {
+        insertBook(db, "Гарри Поттер и философский\nкамень", "22 декабря, в 11:20", "book_potter");
+        insertBook(db, "Алиса в стране чудес", "23 декабря, в 12:40", "book_alice");
+    }
+
+    private void insertBook(SQLiteDatabase db, String title, String dateText, String imageName) {
+        ContentValues values = new ContentValues();
+        values.put("title", title);
+        values.put("date_text", dateText);
+        values.put("image_name", imageName);
+        db.insert("books", null, values);
     }
 }

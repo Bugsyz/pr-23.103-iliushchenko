@@ -10,6 +10,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 public class AuthManagerActivity extends android.app.Activity {
     private EditText password;
@@ -31,7 +32,7 @@ public class AuthManagerActivity extends android.app.Activity {
 
         ImageView person = Ui.image(this, R.drawable.ic_person, ImageView.ScaleType.CENTER);
         Ui.place(this, root, person, 39, 250, 22, 22);
-        EditText login = field("Яна!", InputType.TYPE_CLASS_TEXT);
+        EditText login = field("Логин", InputType.TYPE_CLASS_TEXT);
         Ui.place(this, root, login, 91, 242, 218, 38);
         View loginLine = new View(this);
         loginLine.setBackgroundColor(Ui.MAGENTA);
@@ -57,9 +58,11 @@ public class AuthManagerActivity extends android.app.Activity {
         Ui.place(this, root, authorize, 18, 486, 324, 50);
     }
 
-    private EditText field(String value, int type) {
+    private EditText field(String hint, int type) {
         EditText editText = new EditText(this);
-        editText.setText(value);
+        editText.setHint(hint);
+        editText.setHintTextColor(Ui.GRAY);
+        editText.setText("");
         editText.setTextSize(12);
         editText.setTextColor(Ui.TEXT);
         editText.setSingleLine(true);
@@ -91,10 +94,16 @@ public class AuthManagerActivity extends android.app.Activity {
     }
 
     private void authorize(String name, String pass) {
-        String cleanName = name.trim().isEmpty() ? "Яна" : name.trim();
-        String cleanPassword = pass.trim().isEmpty() ? "password" : pass;
-        database.saveUser(cleanName, cleanPassword);
+        String cleanName = name.trim();
+        String cleanPassword = pass.trim();
+        if (cleanName.isEmpty() || cleanPassword.isEmpty()) {
+            Toast.makeText(this, "Введите логин и пароль", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        long userId = database.loginOrCreateUser(cleanName, cleanPassword);
         Intent intent = new Intent(this, NewsFeedActivity.class);
+        intent.putExtra("user_id", userId);
         intent.putExtra("user_name", cleanName);
         startActivity(intent);
     }
