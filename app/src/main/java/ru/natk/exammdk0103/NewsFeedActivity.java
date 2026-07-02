@@ -101,7 +101,7 @@ public class NewsFeedActivity extends android.app.Activity {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, width), Ui.dp(this, 332));
         card.setLayoutParams(lp);
 
-        ImageView cover = Ui.image(this, image, ImageView.ScaleType.CENTER_CROP);
+        ImageView cover = Ui.image(this, image, ImageView.ScaleType.FIT_XY);
         FrameLayout.LayoutParams coverLp = new FrameLayout.LayoutParams(Ui.dp(this, imageWidth), Ui.dp(this, 228));
         coverLp.leftMargin = Ui.dp(this, 0);
         coverLp.topMargin = Ui.dp(this, 0);

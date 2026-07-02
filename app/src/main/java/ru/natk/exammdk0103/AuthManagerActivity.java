@@ -51,6 +51,7 @@ public class AuthManagerActivity extends android.app.Activity {
 
         TextView register = Ui.text(this, "Зарегистрироваться", 14, Ui.MAGENTA, android.graphics.Typeface.BOLD);
         register.setGravity(Gravity.CENTER);
+        register.setOnClickListener(v -> registerUser(login.getText().toString(), password.getText().toString()));
         Ui.place(this, root, register, 67, 411, 226, 36);
 
         Button authorize = magentaButton("Авторизоваться", 13);
@@ -101,10 +102,36 @@ public class AuthManagerActivity extends android.app.Activity {
             return;
         }
 
-        long userId = database.loginOrCreateUser(cleanName, cleanPassword);
+        long userId = database.authenticateUser(cleanName, cleanPassword);
+        if (userId == BookDatabaseHelper.AUTH_USER_NOT_FOUND) {
+            Toast.makeText(this, "Профиль не зарегистрирован", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (userId == BookDatabaseHelper.AUTH_BAD_PASSWORD) {
+            Toast.makeText(this, "Неверный пароль", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         Intent intent = new Intent(this, NewsFeedActivity.class);
         intent.putExtra("user_id", userId);
         intent.putExtra("user_name", cleanName);
         startActivity(intent);
+    }
+
+    private void registerUser(String name, String pass) {
+        String cleanName = name.trim();
+        String cleanPassword = pass.trim();
+        if (cleanName.isEmpty() || cleanPassword.isEmpty()) {
+            Toast.makeText(this, "Введите логин и пароль", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        long userId = database.registerUser(cleanName, cleanPassword);
+        if (userId < 0) {
+            Toast.makeText(this, "Такой логин уже зарегистрирован", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Toast.makeText(this, "Профиль зарегистрирован", Toast.LENGTH_SHORT).show();
     }
 }

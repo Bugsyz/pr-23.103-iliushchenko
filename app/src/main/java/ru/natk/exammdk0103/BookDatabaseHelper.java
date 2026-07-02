@@ -8,7 +8,9 @@ import android.database.sqlite.SQLiteOpenHelper;
 
 public class BookDatabaseHelper extends SQLiteOpenHelper {
     private static final String DB_NAME = "book_manager.db";
-    private static final int DB_VERSION = 2;
+    private static final int DB_VERSION = 3;
+    public static final long AUTH_USER_NOT_FOUND = -1;
+    public static final long AUTH_BAD_PASSWORD = -2;
 
     public BookDatabaseHelper(Context context) {
         super(context, DB_NAME, null, DB_VERSION);
@@ -48,23 +50,36 @@ public class BookDatabaseHelper extends SQLiteOpenHelper {
         onCreate(db);
     }
 
-    public long loginOrCreateUser(String login, String password) {
+    public long registerUser(String login, String password) {
         SQLiteDatabase db = getWritableDatabase();
         long existingId = findUserId(db, login);
         if (existingId > 0) {
-            ContentValues update = new ContentValues();
-            update.put("password", password);
-            db.update("users", update, "_id = ?", new String[]{String.valueOf(existingId)});
-            recordLogin(db, existingId);
-            return existingId;
+            return -1;
         }
 
         ContentValues values = new ContentValues();
         values.put("login", login);
         values.put("password", password);
-        long userId = db.insert("users", null, values);
-        recordLogin(db, userId);
-        return userId;
+        return db.insert("users", null, values);
+    }
+
+    public long authenticateUser(String login, String password) {
+        SQLiteDatabase db = getWritableDatabase();
+        try (Cursor cursor = db.rawQuery("SELECT _id, password FROM users WHERE login = ?",
+                new String[]{login})) {
+            if (!cursor.moveToFirst()) {
+                return AUTH_USER_NOT_FOUND;
+            }
+
+            long userId = cursor.getLong(0);
+            String savedPassword = cursor.getString(1);
+            if (!savedPassword.equals(password)) {
+                return AUTH_BAD_PASSWORD;
+            }
+
+            recordLogin(db, userId);
+            return userId;
+        }
     }
 
     public String userLogin(long userId) {
