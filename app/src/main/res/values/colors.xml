@@ -1,0 +1,11 @@
+<resources>
+    <color name="screen_white">#FFFFFF</color>
+    <color name="canvas_gray">#F5F5F5</color>
+    <color name="primary_magenta">#D944EF</color>
+    <color name="primary_magenta_dark">#C837E1</color>
+    <color name="soft_magenta">#F8D8FF</color>
+    <color name="text_dark">#2E2E2E</color>
+    <color name="text_gray">#7E7E8F</color>
+    <color name="line_magenta">#D85BE7</color>
+    <color name="unchecked_gray">#C9C9C9</color>
+</resources>
