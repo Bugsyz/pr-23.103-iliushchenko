@@ -1,6 +1,7 @@
 package ru.natk.exammdk0103;
 
 import android.app.Activity;
+import android.os.Build;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.view.Gravity;
@@ -28,6 +29,15 @@ final class Ui {
                 WindowManager.LayoutParams.FLAG_FULLSCREEN,
                 WindowManager.LayoutParams.FLAG_FULLSCREEN
         );
+        activity.getWindow().setStatusBarColor(Color.WHITE);
+        activity.getWindow().setNavigationBarColor(Color.WHITE);
+        activity.getWindow().getDecorView().setBackgroundColor(Color.WHITE);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            WindowManager.LayoutParams attributes = activity.getWindow().getAttributes();
+            attributes.layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            activity.getWindow().setAttributes(attributes);
+        }
     }
 
     static FrameLayout screen(Activity activity) {

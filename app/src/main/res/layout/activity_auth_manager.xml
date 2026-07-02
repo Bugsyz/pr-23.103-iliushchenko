@@ -14,7 +14,7 @@
             android:layout_width="300dp"
             android:layout_height="186dp"
             android:layout_marginLeft="31dp"
-            android:layout_marginTop="45dp"
+            android:layout_marginTop="0dp"
             android:contentDescription="@string/auth_image"
             android:scaleType="fitCenter"
             android:src="@drawable/auth_books" />
@@ -23,7 +23,7 @@
             android:layout_width="22dp"
             android:layout_height="22dp"
             android:layout_marginLeft="39dp"
-            android:layout_marginTop="250dp"
+            android:layout_marginTop="232dp"
             android:contentDescription="@string/login"
             android:scaleType="center"
             android:src="@drawable/ic_person" />
@@ -33,7 +33,7 @@
             android:layout_width="218dp"
             android:layout_height="38dp"
             android:layout_marginLeft="91dp"
-            android:layout_marginTop="242dp"
+            android:layout_marginTop="224dp"
             android:background="@android:color/transparent"
             android:gravity="center_vertical"
             android:hint="@string/login"
@@ -48,14 +48,14 @@
             android:layout_width="288dp"
             android:layout_height="1dp"
             android:layout_marginLeft="35dp"
-            android:layout_marginTop="280dp"
+            android:layout_marginTop="258dp"
             android:background="@color/line_magenta" />
 
         <ImageView
             android:layout_width="22dp"
             android:layout_height="22dp"
             android:layout_marginLeft="39dp"
-            android:layout_marginTop="331dp"
+            android:layout_marginTop="318dp"
             android:contentDescription="@string/password"
             android:scaleType="center"
             android:src="@drawable/ic_lock" />
@@ -65,7 +65,7 @@
             android:layout_width="202dp"
             android:layout_height="38dp"
             android:layout_marginLeft="91dp"
-            android:layout_marginTop="323dp"
+            android:layout_marginTop="310dp"
             android:background="@android:color/transparent"
             android:gravity="center_vertical"
             android:hint="@string/password"
@@ -81,7 +81,7 @@
             android:layout_width="22dp"
             android:layout_height="22dp"
             android:layout_marginLeft="300dp"
-            android:layout_marginTop="331dp"
+            android:layout_marginTop="318dp"
             android:background="@android:color/transparent"
             android:contentDescription="@string/show_password"
             android:scaleType="center"
@@ -91,7 +91,7 @@
             android:layout_width="288dp"
             android:layout_height="1dp"
             android:layout_marginLeft="35dp"
-            android:layout_marginTop="361dp"
+            android:layout_marginTop="344dp"
             android:background="@color/line_magenta" />
 
         <TextView
@@ -99,7 +99,7 @@
             android:layout_width="226dp"
             android:layout_height="36dp"
             android:layout_marginLeft="67dp"
-            android:layout_marginTop="411dp"
+            android:layout_marginTop="408dp"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
@@ -110,10 +110,10 @@
 
         <Button
             android:id="@+id/authorize_button"
-            android:layout_width="324dp"
-            android:layout_height="50dp"
-            android:layout_marginLeft="18dp"
-            android:layout_marginTop="486dp"
+            android:layout_width="330dp"
+            android:layout_height="64dp"
+            android:layout_marginLeft="15dp"
+            android:layout_marginTop="490dp"
             android:background="@drawable/bg_button_magenta"
             android:gravity="center"
             android:padding="0dp"
