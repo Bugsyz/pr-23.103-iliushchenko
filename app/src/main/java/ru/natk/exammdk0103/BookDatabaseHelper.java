@@ -103,7 +103,7 @@ public class BookDatabaseHelper extends SQLiteOpenHelper {
                 return cursor.getString(0);
             }
         }
-        return "Гость";
+        return contextStringFallback();
     }
 
     public boolean[] readSettings() {
@@ -152,5 +152,9 @@ public class BookDatabaseHelper extends SQLiteOpenHelper {
         values.put("date_text", dateText);
         values.put("image_name", imageName);
         db.insert("books", null, values);
+    }
+
+    private String contextStringFallback() {
+        return "Гость";
     }
 }

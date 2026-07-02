@@ -3,16 +3,13 @@ package ru.natk.exammdk0103;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
-import android.view.Gravity;
-import android.view.View;
-import android.widget.Button;
 import android.widget.EditText;
-import android.widget.FrameLayout;
-import android.widget.ImageView;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
 public class AuthManagerActivity extends android.app.Activity {
+    private EditText login;
     private EditText password;
     private boolean passwordVisible;
     private BookDatabaseHelper database;
@@ -21,68 +18,20 @@ public class AuthManagerActivity extends android.app.Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Ui.fullScreen(this);
+        setContentView(R.layout.activity_auth_manager);
+
         database = new BookDatabaseHelper(this);
+        login = findViewById(R.id.login_input);
+        password = findViewById(R.id.password_input);
 
-        FrameLayout root = Ui.screen(this);
-        build(root);
-    }
+        ImageButton visibilityButton = findViewById(R.id.password_visibility_button);
+        visibilityButton.setOnClickListener(v -> togglePassword());
 
-    private void build(FrameLayout root) {
-        Ui.place(this, root, Ui.image(this, R.drawable.auth_books, ImageView.ScaleType.FIT_CENTER), 31, 45, 300, 186);
-
-        ImageView person = Ui.image(this, R.drawable.ic_person, ImageView.ScaleType.CENTER);
-        Ui.place(this, root, person, 39, 250, 22, 22);
-        EditText login = field("Логин", InputType.TYPE_CLASS_TEXT);
-        Ui.place(this, root, login, 91, 242, 218, 38);
-        View loginLine = new View(this);
-        loginLine.setBackgroundColor(Ui.MAGENTA);
-        Ui.place(this, root, loginLine, 35, 280, 288, 1);
-
-        ImageView lock = Ui.image(this, R.drawable.ic_lock, ImageView.ScaleType.CENTER);
-        Ui.place(this, root, lock, 39, 331, 22, 22);
-        password = field("Пароль", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        Ui.place(this, root, password, 91, 323, 202, 38);
-        ImageView eye = Ui.image(this, R.drawable.ic_eye, ImageView.ScaleType.CENTER);
-        eye.setOnClickListener(v -> togglePassword());
-        Ui.place(this, root, eye, 300, 331, 22, 22);
-        View passwordLine = new View(this);
-        passwordLine.setBackgroundColor(Ui.MAGENTA);
-        Ui.place(this, root, passwordLine, 35, 361, 288, 1);
-
-        TextView register = Ui.text(this, "Зарегистрироваться", 14, Ui.MAGENTA, android.graphics.Typeface.BOLD);
-        register.setGravity(Gravity.CENTER);
+        TextView register = findViewById(R.id.register_button);
         register.setOnClickListener(v -> registerUser(login.getText().toString(), password.getText().toString()));
-        Ui.place(this, root, register, 67, 411, 226, 36);
 
-        Button authorize = magentaButton("Авторизоваться", 13);
-        authorize.setOnClickListener(v -> authorize(login.getText().toString(), password.getText().toString()));
-        Ui.place(this, root, authorize, 18, 486, 324, 50);
-    }
-
-    private EditText field(String hint, int type) {
-        EditText editText = new EditText(this);
-        editText.setHint(hint);
-        editText.setHintTextColor(Ui.GRAY);
-        editText.setText("");
-        editText.setTextSize(12);
-        editText.setTextColor(Ui.TEXT);
-        editText.setSingleLine(true);
-        editText.setGravity(Gravity.CENTER_VERTICAL);
-        editText.setPadding(0, 0, 0, 0);
-        editText.setInputType(type);
-        editText.setBackgroundColor(android.graphics.Color.TRANSPARENT);
-        return editText;
-    }
-
-    private Button magentaButton(String label, float size) {
-        Button button = new Button(this);
-        button.setText(label);
-        button.setTextColor(android.graphics.Color.WHITE);
-        button.setTextSize(size);
-        button.setAllCaps(false);
-        button.setGravity(Gravity.CENTER);
-        button.setBackgroundResource(R.drawable.bg_button_magenta);
-        return button;
+        findViewById(R.id.authorize_button)
+                .setOnClickListener(v -> authorize(login.getText().toString(), password.getText().toString()));
     }
 
     private void togglePassword() {
@@ -98,17 +47,17 @@ public class AuthManagerActivity extends android.app.Activity {
         String cleanName = name.trim();
         String cleanPassword = pass.trim();
         if (cleanName.isEmpty() || cleanPassword.isEmpty()) {
-            Toast.makeText(this, "Введите логин и пароль", Toast.LENGTH_SHORT).show();
+            toast(R.string.enter_login_password);
             return;
         }
 
         long userId = database.authenticateUser(cleanName, cleanPassword);
         if (userId == BookDatabaseHelper.AUTH_USER_NOT_FOUND) {
-            Toast.makeText(this, "Профиль не зарегистрирован", Toast.LENGTH_SHORT).show();
+            toast(R.string.profile_not_registered);
             return;
         }
         if (userId == BookDatabaseHelper.AUTH_BAD_PASSWORD) {
-            Toast.makeText(this, "Неверный пароль", Toast.LENGTH_SHORT).show();
+            toast(R.string.wrong_password);
             return;
         }
 
@@ -122,16 +71,20 @@ public class AuthManagerActivity extends android.app.Activity {
         String cleanName = name.trim();
         String cleanPassword = pass.trim();
         if (cleanName.isEmpty() || cleanPassword.isEmpty()) {
-            Toast.makeText(this, "Введите логин и пароль", Toast.LENGTH_SHORT).show();
+            toast(R.string.enter_login_password);
             return;
         }
 
         long userId = database.registerUser(cleanName, cleanPassword);
         if (userId < 0) {
-            Toast.makeText(this, "Такой логин уже зарегистрирован", Toast.LENGTH_SHORT).show();
+            toast(R.string.login_exists);
             return;
         }
 
-        Toast.makeText(this, "Профиль зарегистрирован", Toast.LENGTH_SHORT).show();
+        toast(R.string.profile_registered);
+    }
+
+    private void toast(int messageResId) {
+        Toast.makeText(this, messageResId, Toast.LENGTH_SHORT).show();
     }
 }
